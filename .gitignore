@@ -1,0 +1,15 @@
+# Python / Django
+__pycache__/
+*.py[cod]
+*.sqlite3
+backend/venv/
+backend/.venv/
+
+# Node / Vite
+frontend/node_modules/
+frontend/dist/
+
+# Local environment
+.env
+frontend/.env
+.DS_Store
