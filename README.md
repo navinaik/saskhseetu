@@ -4,9 +4,9 @@ SaakhSetu is a full-stack agricultural loan scoring demo for the Arbix AI practi
 
 ## Tech Stack
 
-- Backend: Python, Django 5, Django REST Framework, SQLite, django-cors-headers
+- Backend: Python, Django 5, Django REST Framework, SQLite locally, Supabase Postgres in production, django-cors-headers
 - Frontend: React, Vite, React Router, Axios, Recharts, Lucide icons, CSS
-- Persistence: SQLite model storing every assessment
+- Persistence: SQLite locally or Supabase Postgres via `DATABASE_URL`
 - Tests: Django unit/API tests
 
 ## Backend Setup
@@ -23,6 +23,39 @@ python manage.py runserver
 
 The API runs at `http://localhost:8000`.
 
+## Supabase + Render Backend Deployment
+
+The backend is ready for Supabase Postgres and Render. Do not commit Supabase credentials. Add them as Render environment variables.
+
+1. Create a Supabase project.
+2. In Supabase, copy the Postgres connection string. Prefer the transaction pooler URL for hosted deployments, and make sure SSL is required.
+3. In Render, create a new Web Service from this repo.
+4. Set the service root directory to `backend` if you create it manually, or use the included root `render.yaml` blueprint.
+5. Use these Render commands:
+
+```bash
+Build Command: pip install -r requirements.txt && python manage.py collectstatic --noinput
+Start Command: python manage.py migrate && gunicorn scoring_project.wsgi:application --bind 0.0.0.0:$PORT
+```
+
+6. Add these Render environment variables:
+
+```bash
+DEBUG=False
+SECRET_KEY=<generate-a-long-random-secret>
+DATABASE_URL=<your-supabase-postgres-url-with-sslmode=require>
+ALLOWED_HOSTS=localhost,127.0.0.1,.onrender.com
+CORS_ALLOWED_ORIGINS=https://your-vercel-app.vercel.app
+CSRF_TRUSTED_ORIGINS=https://your-vercel-app.vercel.app
+SECURE_SSL_REDIRECT=True
+```
+
+Supabase URL example shape:
+
+```bash
+postgresql://postgres.PROJECT_REF:PASSWORD@aws-0-region.pooler.supabase.com:6543/postgres?sslmode=require
+```
+
 ## Frontend Setup
 
 ```bash
@@ -38,6 +71,32 @@ The frontend runs at `http://localhost:5173`.
 
 ```bash
 VITE_API_BASE_URL=http://localhost:8000
+```
+
+## Vercel Frontend Deployment
+
+Deploy the frontend as a Vercel project with `frontend` as the root directory.
+
+Vercel settings:
+
+```bash
+Framework Preset: Vite
+Root Directory: frontend
+Build Command: npm run build
+Output Directory: dist
+```
+
+Add this Vercel environment variable:
+
+```bash
+VITE_API_BASE_URL=https://your-render-backend.onrender.com
+```
+
+After Vercel gives you the frontend URL, add that exact URL to Render:
+
+```bash
+CORS_ALLOWED_ORIGINS=https://your-vercel-app.vercel.app
+CSRF_TRUSTED_ORIGINS=https://your-vercel-app.vercel.app
 ```
 
 ## API Documentation
